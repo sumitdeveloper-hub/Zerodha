@@ -4,8 +4,6 @@ const app=express();
 const mongoose=require("mongoose");
 const bodyParser=require('body-parser');
 const cors=require('cors');
-const session=require("express-session");
-const passport=require('passport');
 const User=require("./model/User.js");
 const cookieparser = require("cookie-parser");
 const bcrypt = require("bcryptjs");
@@ -29,20 +27,6 @@ app.use(
 );
 
 const isProduction = process.env.NODE_ENV === "production";
-
-res.cookie("token", token, {
-  httpOnly: true,
-  secure: isProduction,                    // Production (HTTPS) mein true, local mein false
-  sameSite: isProduction ? "none" : "lax", // Cross-domain (Render <-> Vercel) ke liye "none" zaroori
-});
-
-// 3. Logout ke res.clearCookie() mein bhi same options rakhein
-res.clearCookie("token", {
-  httpOnly: true,
-  secure: isProduction,
-  sameSite: isProduction ? "none" : "lax",
-});
-
 app.get("/cleanDatabase",async(req,res)=>{
     await PositionModel.deleteMany({});
     res.send("dataBase clear");
@@ -261,10 +245,10 @@ app.post("/signup",async(req,res)=>{
     });
 
     res.cookie("token", token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: false, // Localhost par false, production HTTPS par true
-    });
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
+});
     res.status(201).json({ success: true, message: "Signup successful!" });
   }catch(e){
     res.status(500).json({ success: false, message: "Server error during signup" });
@@ -293,11 +277,11 @@ app.post("/login", async (req, res) => {
       expiresIn: "1d",
     });
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: false,
-    });
+   res.cookie("token", token, {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
+});
 
     res.status(200).json({ success: true, message: "Login successful!" });
   } catch (err) {
@@ -319,11 +303,11 @@ app.get("/verify-user", (req, res) => {
   }
 });
 app.post("/logout", (req, res) => {
-  res.clearCookie("token", {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: false,
-  });
+ res.clearCookie("token", {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
+});
   res.status(200).json({ success: true, message: "Logged out" });
 });
 app.listen(PORT,()=>{
