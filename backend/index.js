@@ -307,7 +307,7 @@ app.post("/logout", (req, res) => {
   httpOnly: true,
   secure: isProduction,
   sameSite: isProduction ? "none" : "lax",
-});
+})
   res.status(200).json({ success: true, message: "Logged out" });
 });
 app.listen(PORT,()=>{
