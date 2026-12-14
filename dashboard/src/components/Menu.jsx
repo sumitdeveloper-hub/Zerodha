@@ -6,6 +6,16 @@ const Menu = ({ user }) => {
   const [selectedMenu, setSelectedMenu] = useState(0);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
 
+  const API_URL =
+    (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_URL) ||
+    process.env.REACT_APP_API_URL ||
+    "https://zerodha-kou6.onrender.com";
+
+  const FRONTEND_URL =
+    (typeof import.meta !== "undefined" && import.meta.env?.VITE_FRONTEND_URL) ||
+    process.env.REACT_APP_FRONTEND_URL ||
+    "https://zerodha-eight-pi.vercel.app";
+
   const handleMenuClick = (index) => {
     setSelectedMenu(index);
   };
@@ -18,16 +28,16 @@ const Menu = ({ user }) => {
   const handleLogout = async () => {
     try {
       await axios.post(
-        "http://localhost:3002/logout",
+        `${API_URL}/logout`,
         {},
         { withCredentials: true } // Cookie clear karne ke liye zaroori
       );
       // Cookie delete hone ke baad wapas Frontend Login page par redirect karein
-      window.location.href = "http://localhost:5173/login";
+      window.location.href = `${FRONTEND_URL}/login`;
     } catch (err) {
       console.error("Logout error:", err);
       // Fallback: agar network error bhi ho toh login page par bhej dein
-      window.location.href = "http://localhost:5173/login";
+      window.location.href = `${FRONTEND_URL}/login`;
     }
   };
 
