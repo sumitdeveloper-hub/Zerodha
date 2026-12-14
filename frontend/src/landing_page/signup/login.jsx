@@ -6,6 +6,10 @@ function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // 1. .env file se URLs lein (with localhost fallback)
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3002';
+  const DASHBOARD_URL = import.meta.env.VITE_DASHBOARD_URL || 'http://localhost:3000';
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -18,16 +22,16 @@ function Login() {
     };
 
     try {
-      // Backend ke /login route par POST request bhejein
+      // 2. Hardcoded localhost ki jagah API_URL use kiya
       const response = await axios.post(
-        'http://localhost:3002/login',
+        `${API_URL}/login`,
         formData,
         { withCredentials: true } // JWT Cookie save karne ke liye zaroori
       );
 
       if (response.data.success || response.status === 200) {
-        // Yahan apne Dashboard ka exact port daalein (e.g., 3000 ya 3001)
-        window.location.href = 'http://localhost:3000';
+        // 3. Hardcoded localhost ki jagah DASHBOARD_URL use kiya
+        window.location.href = DASHBOARD_URL;
       }
     } catch (err) {
       // Backend se aaya error message (e.g., "Invalid email or password") dikhayein

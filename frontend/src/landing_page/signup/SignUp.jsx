@@ -10,6 +10,10 @@ function SignUp() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // .env file se URLs lein (with localhost fallback)
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3002';
+  const DASHBOARD_URL = import.meta.env.VITE_DASHBOARD_URL || 'http://localhost:3000';
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -23,17 +27,16 @@ function SignUp() {
     };
 
     try {
-      // 2. axios.post use kiya withCredentials: true ke saath (backend port 3002 par)
+      // 2. axios.post use kiya withCredentials: true ke saath (dynamic API_URL par)
       const response = await axios.post(
-        'http://localhost:3002/signup',
+        `${API_URL}/signup`,
         formData,
         { withCredentials: true }
       );
 
       // 3. Signup successful hote hi seedha Dashboard URL par redirect karein
       if (response.status === 200 || response.status === 201 || response.data.success) {
-        // Yahan apne Dashboard ka exact port daalein (e.g., 5174 ya 3001)
-        window.location.href = 'http://localhost:3000';
+        window.location.href = DASHBOARD_URL;
       }
     } catch (err) {
       // 4. Backend se aaya error message (e.g., "Email already exists") UI par dikhayein
